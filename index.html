@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Retiro · Asesoría Patrimonial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c1310;
+    --bg-2:#0f1a15;
+    --surface:#13211a;
+    --card:#172a21;
+    --card-2:#1c3328;
+    --line:#27463a;
+    --line-soft:#1f3a2f;
+    --ink:#eef3ef;
+    --muted:#9bb1a4;
+    --muted-2:#728a7d;
+    --emerald:#3ddc97;
+    --emerald-deep:#1f9c6b;
+    --gold:#e3c08d;
+    --gold-deep:#c79a5c;
+    --rose:#f0937e;
+    --blue:#7fb6d6;
+    --shadow:0 30px 60px -25px rgba(0,0,0,.7);
+    --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Hanken Grotesk',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -5%, rgba(61,220,151,.10), transparent 60%),
+      radial-gradient(900px 500px at 5% 5%, rgba(227,192,141,.08), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 70px;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+
+  /* ---------- Header ---------- */
+  header{padding:46px 0 26px;border-bottom:1px solid var(--line-soft);margin-bottom:34px}
+  .brand{display:flex;align-items:center;gap:13px;margin-bottom:26px}
+  .mark{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--emerald),var(--emerald-deep));
+    box-shadow:0 8px 22px -8px rgba(61,220,151,.6);flex:none}
+  .mark svg{width:23px;height:23px}
+  .brand .name{font-weight:600;letter-spacing:.02em;font-size:15px}
+  .brand .tag{font-size:12.5px;color:var(--muted-2);letter-spacing:.06em;text-transform:uppercase}
+  h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(2.1rem,5vw,3.5rem);
+    line-height:1.04;letter-spacing:-.02em;max-width:18ch}
+  h1 em{font-style:italic;color:var(--gold)}
+  .lede{margin-top:16px;color:var(--muted);max-width:62ch;font-size:16px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);
+    padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.015)}
+  .pill b{color:var(--emerald);font-weight:600}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:26px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+
+  /* ---------- Form ---------- */
+  .panel{background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    border:1px solid var(--line-soft);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+  .panel.sticky{position:sticky;top:18px}
+  @media(max-width:920px){.panel.sticky{position:static}}
+  .group{margin-bottom:26px}
+  .group:last-child{margin-bottom:6px}
+  .group-h{display:flex;align-items:center;gap:9px;margin-bottom:14px;
+    font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .group-h .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
+
+  .field{margin-bottom:15px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13px;color:var(--muted);margin-bottom:7px;gap:10px}
+  .field label .val{color:var(--emerald);font-weight:600;font-size:13.5px}
+  input[type=number],select{
+    width:100%;background:rgba(0,0,0,.22);border:1px solid var(--line);
+    color:var(--ink);border-radius:11px;padding:11px 13px;font:inherit;font-size:14.5px;
+    transition:border-color .15s,box-shadow .15s}
+  input[type=number]:focus,select:focus{outline:none;border-color:var(--emerald);
+    box-shadow:0 0 0 3px rgba(61,220,151,.16)}
+  select{appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%239bb1a4' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+  .with-prefix{position:relative}
+  .with-prefix span.pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    color:var(--muted-2);font-size:14px;pointer-events:none}
+  .with-prefix input{padding-left:25px}
+
+  input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:5px;
+    background:linear-gradient(90deg,var(--emerald) var(--p,40%),var(--line) var(--p,40%));
+    margin-top:3px;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#fff;border:3px solid var(--emerald);box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;
+    background:#fff;border:3px solid var(--emerald);cursor:pointer}
+
+  .seg{display:grid;grid-auto-flow:column;gap:6px;background:rgba(0,0,0,.22);
+    border:1px solid var(--line);border-radius:11px;padding:4px}
+  .seg button{border:none;background:transparent;color:var(--muted);font:inherit;font-size:13px;
+    padding:8px 6px;border-radius:8px;cursor:pointer;transition:.15s;font-weight:500}
+  .seg button.on{background:linear-gradient(145deg,var(--emerald),var(--emerald-deep));color:#06120c;font-weight:600}
+
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;cursor:pointer}
+  .toggle .t-txt{font-size:13px;color:var(--ink)}
+  .toggle .t-txt small{display:block;color:var(--muted-2);font-size:11.5px;margin-top:2px}
+  .sw{width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.2s}
+  .sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+  .toggle.on .sw{background:var(--emerald)}
+  .toggle.on .sw::after{left:21px}
+
+  .note{font-size:11.5px;color:var(--muted-2);margin-top:8px;line-height:1.4}
+  .warn{display:none;margin-top:10px;font-size:12px;color:var(--gold);
+    background:rgba(227,192,141,.08);border:1px solid rgba(227,192,141,.25);
+    border-radius:10px;padding:9px 11px;line-height:1.45}
+  .warn.show{display:block}
+
+  /* ---------- Results ---------- */
+  .results{display:flex;flex-direction:column;gap:22px}
+  .hero{background:linear-gradient(160deg,var(--card-2),var(--surface));
+    border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(420px 200px at 100% 0%,rgba(61,220,151,.14),transparent 70%);pointer-events:none}
+  .hero .eyebrow{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .hero .big{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(2.4rem,7vw,3.9rem);
+    line-height:1;letter-spacing:-.02em;color:var(--emerald)}
+  .hero .sub{margin-top:10px;color:var(--muted);font-size:14.5px;max-width:50ch}
+  .hero .sub b{color:var(--ink);font-weight:600}
+
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:560px){.stat-row{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:16px}
+  .stat .k{font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:7px;line-height:1.3}
+  .stat .v{font-family:'Fraunces',serif;font-weight:600;font-size:1.5rem;line-height:1;letter-spacing:-.01em}
+  .stat .v.green{color:var(--emerald)}
+  .stat .v.gold{color:var(--gold)}
+  .stat .v.blue{color:var(--blue)}
+  .stat .x{font-size:11.5px;color:var(--muted-2);margin-top:6px}
+
+  .card{background:linear-gradient(180deg,var(--surface),var(--bg-2));
+    border:1px solid var(--line-soft);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+  .card h3{font-family:'Fraunces',serif;font-weight:500;font-size:1.28rem;letter-spacing:-.01em;margin-bottom:3px}
+  .card .csub{font-size:13px;color:var(--muted);margin-bottom:18px}
+
+  /* meta bar */
+  .meta-bar{height:16px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;border:1px solid var(--line-soft)}
+  .meta-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--emerald));
+    width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .meta-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--muted)}
+  .meta-foot b{color:var(--ink)}
+  .meta-msg{margin-top:14px;font-size:13.5px;line-height:1.5;padding:12px 14px;border-radius:11px;
+    background:rgba(0,0,0,.18);border:1px solid var(--line-soft);color:var(--muted)}
+  .meta-msg b{color:var(--emerald)}
+  .meta-msg.gap b{color:var(--gold)}
+
+  /* svg chart */
+  .chart-wrap{position:relative;width:100%}
+  svg.chart{width:100%;height:auto;display:block;overflow:visible}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .legend .lg{display:flex;align-items:center;gap:7px}
+  .legend .sw2{width:11px;height:11px;border-radius:3px;flex:none}
+
+  /* composition */
+  .comp{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+  @media(max-width:560px){.comp{grid-template-columns:1fr;justify-items:center;text-align:center}}
+  .comp-list{display:flex;flex-direction:column;gap:13px;width:100%}
+  .comp-item .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .comp-item .top .nm{color:var(--muted);display:flex;align-items:center;gap:8px}
+  .comp-item .top .nm i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .comp-item .top .am{color:var(--ink);font-weight:600}
+  .comp-item .track{height:7px;border-radius:5px;background:rgba(0,0,0,.3);overflow:hidden}
+  .comp-item .bar{height:100%;border-radius:5px;transition:width .5s}
+
+  .footnote{margin-top:30px;font-size:12px;color:var(--muted-2);line-height:1.6;
+    border-top:1px solid var(--line-soft);padding-top:18px}
+  .footnote b{color:var(--muted)}
+  .tldr{font-size:13px;color:var(--muted);background:rgba(0,0,0,.16);border:1px solid var(--line-soft);
+    border-radius:12px;padding:14px 16px;line-height:1.55}
+  .tldr b{color:var(--emerald)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06120c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l5-5 4 3 8-9"/><path d="M16 6h5v5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="name">Patrimonio &amp; Retiro</div>
+        <div class="tag">Asesoría · México 2026</div>
+      </div>
+    </div>
+    <h1>Diseña hoy el retiro que <em>quieres</em> vivir mañana.</h1>
+    <p class="lede">Simula tu Plan Personal de Retiro: cuánto acumularás, cuánto te devuelve el SAT cada año por deducir tus aportaciones, y qué ingreso mensual tendrías al retirarte. Mueve cualquier dato y todo se recalcula al instante.</p>
+    <div class="pills">
+      <span class="pill">UMA 2026: <b>$42,794.64</b> anual</span>
+      <span class="pill">Tope deducible PPR: <b>$213,973</b> (5 UMA)</span>
+      <span class="pill">Tarifa ISR <b>Art. 152</b> vigente</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ===================== INPUTS ===================== -->
+    <div class="panel sticky">
+
+      <div class="group">
+        <div class="group-h"><span class="dot"></span>Tu situación</div>
+        <div class="field">
+          <label>Edad actual <span class="val" id="lEdad">35 años</span></label>
+          <input type="range" id="edad" min="18" max="70" value="35">
+        </div>
+        <div class="field">
+          <label>Edad de retiro deseada <span class="val" id="lRetiro">65 años</span></label>
+          <input type="range" id="retiro" min="40" max="80" value="65">
+        </div>
+        <div class="field">
+          <label>Esperanza de vida (fin del plan) <span class="val" id="lVida">90 años</span></label>
+          <input type="range" id="vida" min="70" max="100" value="90">
+        </div>
+        <div class="field">
+          <label for="ahorro">Ahorro ya acumulado para el retiro</label>
+          <div class="with-prefix"><span class="pre">$</span><input type="number" id="ahorro" value="50000" min="0" step="1000"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-h"><span class="dot"></span>Tus aportaciones</div>
+        <div class="field">
+          <label for="aporte">Capacidad de aportación</label>
+          <div class="with-prefix"><span class="pre">$</span><input type="number" id="aporte" value="4000" min="0" step="100"></div>
+        </div>
+        <div class="field">
+          <label>Periodicidad</label>
+          <div class="seg" id="periodicidad">
+            <button data-v="mensual" class="on">Mensual</button>
+            <button data-v="anual">Anual</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="meta">Objetivo de ahorro al retirarte</label>
+          <div class="with-prefix"><span class="pre">$</span><input type="number" id="meta" value="6000000" min="0" step="100000"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-h"><span class="dot"></span>Perfil de inversión</div>
+        <div class="field">
+          <label>Perfil inversionista</label>
+          <div class="seg" id="perfil">
+            <button data-v="cons" data-r="7">Conservador</button>
+            <button data-v="mod" data-r="9" class="on">Moderado</button>
+            <button data-v="cre" data-r="11">Crecimiento</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Rendimiento anual estimado <span class="val" id="lRend">9.0%</span></label>
+          <input type="range" id="rend" min="3" max="14" step="0.5" value="9">
+          <div class="note">Nominal antes de inflación. Ajústalo si tu plan o tu asesor estiman otra cosa.</div>
+        </div>
+        <div class="field">
+          <label>Inflación anual estimada <span class="val" id="lInfl">4.0%</span></label>
+          <input type="range" id="infl" min="2" max="8" step="0.5" value="4">
+        </div>
+        <div class="field">
+          <label>Rendimiento durante el retiro <span class="val" id="lRendR">5.0%</span></label>
+          <input type="range" id="rendR" min="2" max="9" step="0.5" value="5">
+          <div class="note">Al retirarte el capital suele moverse a una mezcla más conservadora.</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-h"><span class="dot"></span>Datos fiscales</div>
+        <div class="field">
+          <label for="ingresos">Ingresos anuales gravables</label>
+          <div class="with-prefix"><span class="pre">$</span><input type="number" id="ingresos" value="600000" min="0" step="10000"></div>
+        </div>
+        <div class="field">
+          <label for="otros">Otros ingresos comprobables (anuales)</label>
+          <div class="with-prefix"><span class="pre">$</span><input type="number" id="otros" value="0" min="0" step="10000"></div>
+          <div class="note">Se suman a tus ingresos para calcular el 10% deducible y tu tasa de ISR.</div>
+        </div>
+        <div class="field">
+          <label for="regimen">Régimen fiscal</label>
+          <select id="regimen">
+            <option value="gen">Sueldos y salarios</option>
+            <option value="gen">Honorarios / Actividad profesional</option>
+            <option value="gen">Actividad empresarial (general)</option>
+            <option value="gen">Arrendamiento</option>
+            <option value="resico">RESICO (Régimen Simplificado de Confianza)</option>
+          </select>
+        </div>
+        <div class="toggle on" id="reinvert">
+          <div class="t-txt">Reinvertir la devolución del SAT
+            <small>Cada año metes tu ahorro fiscal de vuelta al plan</small></div>
+          <div class="sw"></div>
+        </div>
+        <div class="warn" id="warnResico">⚠️ En <b>RESICO</b> no se aplican deducciones personales, por lo que tus aportaciones a un PPR <b>no generan devolución de ISR</b>. La proyección de ahorro sigue siendo válida, pero el beneficio fiscal se muestra en $0.</div>
+      </div>
+    </div>
+
+    <!-- ===================== RESULTS ===================== -->
+    <div class="results">
+      <div class="hero">
+        <div class="eyebrow">Fondo proyectado al retiro</div>
+        <div class="big" id="rFondo">$0</div>
+        <div class="sub">Equivale a <b id="rFondoReal">$0</b> en poder adquisitivo de hoy. Te daría aproximadamente <b id="rIngreso">$0</b> al mes durante el retiro.</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="k">Años para acumular</div>
+          <div class="v" id="rAnios">30</div>
+          <div class="x" id="rAniosX">de 35 a 65 años</div>
+        </div>
+        <div class="stat">
+          <div class="k">Deducible este año</div>
+          <div class="v gold" id="rDeducible">$0</div>
+          <div class="x" id="rDeducibleX">tope que aplica</div>
+        </div>
+        <div class="stat">
+          <div class="k">Devolución de ISR / año</div>
+          <div class="v green" id="rAhorroFiscal">$0</div>
+          <div class="x" id="rAhorroFiscalX">tasa efectiva 0%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tu meta</h3>
+        <div class="csub">Qué tan cerca queda tu objetivo con el plan actual.</div>
+        <div class="meta-bar"><div class="meta-fill" id="metaFill"></div></div>
+        <div class="meta-foot"><span>Proyectado: <b id="metaProj">$0</b></span><span>Meta: <b id="metaGoal">$0</b></span></div>
+        <div class="meta-msg" id="metaMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3>Crecimiento de tu plan</h3>
+        <div class="csub">Aportaciones acumuladas frente al valor total del fondo, año con año.</div>
+        <div class="chart-wrap">
+          <svg class="chart" id="chartGrowth" viewBox="0 0 720 320" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="legend">
+          <div class="lg"><span class="sw2" style="background:var(--emerald)"></span>Valor del fondo</div>
+          <div class="lg"><span class="sw2" style="background:var(--gold)"></span>Lo que tú aportaste</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>De dónde viene tu dinero</h3>
+        <div class="csub">Composición del fondo final al momento de retirarte.</div>
+        <div class="comp">
+          <svg id="donut" width="150" height="150" viewBox="0 0 150 150"></svg>
+          <div class="comp-list" id="compList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tldr" id="tldr"></div>
+      </div>
+
+      <p class="footnote">
+        <b>Cómo leer esto.</b> Simulación con fines ilustrativos y educativos; <b>no es asesoría financiera, fiscal ni legal</b> ni una oferta de producto. Cálculos con valores 2026: UMA anual $42,794.64, tope deducible de PPR de 5 UMA ($213,973.20) o 10% de tus ingresos acumulables —lo que resulte menor— conforme al Art. 151 fracc. V de la LISR, y tarifa de ISR del Art. 152. El beneficio fiscal supone la estructura "deduces hoy" (Art. 151), en la que el retiro antes de los 65 años puede causar retención de ISR. La devolución se estima como la diferencia de ISR con y sin la deducción, asumiendo ingresos estables y sin considerar otras deducciones personales. Los rendimientos son estimaciones, no están garantizados, y los valores reales dependen de tu plan, comisiones e impuestos aplicables. Verifica tu caso con un asesor certificado y con el SAT.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------------- Datos fiscales México 2026 ---------------- */
+const UMA_ANUAL = 42794.64;
+const TOPE_PPR  = 5 * UMA_ANUAL;            // $213,973.20
+// Tarifa ISR anual 2026, Art. 152 LISR (límite inferior, cuota fija, % excedente)
+const ISR = [
+  [0.12,        0.00,        0.0192],
+  [8952.60,     171.84,      0.0640],
+  [75984.72,    4461.96,     0.1088],
+  [133536.24,   10723.56,    0.1600],
+  [155229.96,   14194.56,    0.1792],
+  [185852.64,   19671.84,    0.2136],
+  [374838.00,   48065.52,    0.2352],
+  [590796.12,   98849.40,    0.3000],
+  [1127926.92,  259988.64,   0.3200],
+  [1503902.52,  380302.20,   0.3400],
+  [4511707.44,  1402954.44,  0.3500],
+];
+function isrAnual(base){
+  if(base<=0) return 0;
+  let row=ISR[0];
+  for(const r of ISR){ if(base>=r[0]) row=r; else break; }
+  return row[1] + (base-row[0])*row[2];
+}
+
+/* ---------------- Formato ---------------- */
+const mxn0 = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const mxn  = (n)=> mxn0.format(Math.max(0,Math.round(n)));
+const pct  = (n)=> (n).toLocaleString('es-MX',{maximumFractionDigits:1})+'%';
+
+/* ---------------- Estado ---------------- */
+const S = {periodicidad:'mensual', perfil:'mod', reinvert:true, regimen:'gen'};
+
+/* ---------------- Helpers UI ---------------- */
+const $ = (id)=>document.getElementById(id);
+function rangeFill(el){
+  const min=+el.min, max=+el.max, v=+el.value;
+  el.style.setProperty('--p', ((v-min)/(max-min)*100)+'%');
+}
+
+/* ---------------- Cálculo principal ---------------- */
+function calc(){
+  const edad   = +$('edad').value;
+  const retiro = Math.max(+$('retiro').value, edad+1);
+  const vida   = Math.max(+$('vida').value, retiro+1);
+  const ahorro = +$('ahorro').value || 0;
+  const aporteIn = +$('aporte').value || 0;
+  const meta   = +$('meta').value || 0;
+  const r      = (+$('rend').value)/100;
+  const infl   = (+$('infl').value)/100;
+  const rR     = (+$('rendR').value)/100;
+  const ingresos = +$('ingresos').value || 0;
+  const otros  = +$('otros').value || 0;
+
+  const n = retiro - edad;                       // años de acumulación
+  const aporteAnual = S.periodicidad==='mensual' ? aporteIn*12 : aporteIn;
+  const aporteMes   = aporteAnual/12;
+  const ingresoAcum = ingresos + otros;
+
+  /* --- Beneficio fiscal anual --- */
+  const deducible = Math.min(aporteAnual, ingresoAcum*0.10, TOPE_PPR);
+  let ahorroFiscal = 0, tasaEf = 0, topeStr = '';
+  if(S.regimen==='resico'){
+    ahorroFiscal = 0;
+    topeStr = 'no aplica en RESICO';
+  }else{
+    ahorroFiscal = isrAnual(ingresoAcum) - isrAnual(ingresoAcum - deducible);
+    tasaEf = deducible>0 ? ahorroFiscal/deducible*100 : 0;
+    if(deducible===TOPE_PPR) topeStr = 'tope 5 UMA';
+    else if(Math.abs(deducible-ingresoAcum*0.10)<1) topeStr = 'tope 10% de ingresos';
+    else topeStr = 'toda tu aportación';
+  }
+  const reinvertir = S.reinvert && ahorroFiscal>0;
+
+  /* --- Acumulación mes a mes --- */
+  const iMes = Math.pow(1+r,1/12)-1;
+  let fund = ahorro, aportado = ahorro, fiscalAcum = 0;
+  const serieFondo=[fund], serieAport=[aportado], serieEdad=[edad];
+  for(let y=1;y<=n;y++){
+    for(let m=0;m<12;m++){ fund = fund*(1+iMes) + aporteMes; }
+    aportado += aporteAnual;
+    if(reinvertir){ fund += ahorroFiscal; fiscalAcum += ahorroFiscal; }
+    serieFondo.push(fund); serieAport.push(aportado); serieEdad.push(edad+y);
+  }
+  const fondoNom  = fund;
+  const fondoReal = fondoNom/Math.pow(1+infl,n);
+  const rendimientos = Math.max(0, fondoNom - aportado - fiscalAcum);
+  const aportPropio  = Math.max(0, aportado);   // incluye ahorro inicial
+
+  /* --- Fase de retiro: ingreso mensual agotando el fondo --- */
+  const mesesRet = (vida-retiro)*12;
+  const iRet = Math.pow(1+rR,1/12)-1;
+  let ingresoMes;
+  if(iRet>0) ingresoMes = fondoNom*iRet/(1-Math.pow(1+iRet,-mesesRet));
+  else ingresoMes = fondoNom/mesesRet;
+  const ingresoMesReal = ingresoMes/Math.pow(1+infl,n);
+
+  /* --- Meta --- */
+  const pctMeta = meta>0 ? fondoNom/meta*100 : 100;
+  const gap = meta - fondoNom;
+  // aportación mensual sugerida para alcanzar meta (sin contar reinversión SAT)
+  const fvFactor = iMes>0 ? (Math.pow(1+iMes,n*12)-1)/iMes : n*12;
+  const fvAhorro = ahorro*Math.pow(1+r,n);
+  const neededMonthly = Math.max(0,(meta - fvAhorro)/fvFactor);
+
+  return {edad,retiro,vida,n,aporteAnual,aporteMes,ingresoAcum,deducible,ahorroFiscal,tasaEf,topeStr,
+    reinvertir,fondoNom,fondoReal,rendimientos,aportPropio,fiscalAcum,ingresoMes,ingresoMesReal,
+    pctMeta,gap,meta,neededMonthly,serieFondo,serieAport,serieEdad};
+}
+
+/* ---------------- Render ---------------- */
+function render(){
+  const d = calc();
+
+  $('rFondo').textContent = mxn(d.fondoNom);
+  $('rFondoReal').textContent = mxn(d.fondoReal);
+  $('rIngreso').textContent = mxn(d.ingresoMes);
+
+  $('rAnios').textContent = d.n;
+  $('rAniosX').textContent = `de ${d.edad} a ${d.retiro} años`;
+  $('rDeducible').textContent = mxn(d.deducible);
+  $('rDeducibleX').textContent = d.topeStr;
+  $('rAhorroFiscal').textContent = mxn(d.ahorroFiscal);
+  $('rAhorroFiscalX').textContent = d.ahorroFiscal>0 ? `tasa efectiva ${pct(d.tasaEf)}` : '—';
+
+  // meta
+  const fillPct = Math.max(0,Math.min(100,d.pctMeta));
+  $('metaFill').style.width = fillPct+'%';
+  $('metaProj').textContent = mxn(d.fondoNom);
+  $('metaGoal').textContent = mxn(d.meta);
+  const msg = $('metaMsg');
+  if(d.meta<=0){
+    msg.className='meta-msg'; msg.innerHTML='Define un objetivo de ahorro para comparar tu proyección contra tu meta.';
+  }else if(d.gap<=0){
+    msg.className='meta-msg';
+    msg.innerHTML=`Vas a <b>superar tu meta</b> por ${mxn(-d.gap)} (${pct(d.pctMeta)} del objetivo). Podrías retirarte antes, bajar tu aportación o subir tu objetivo.`;
+  }else{
+    msg.className='meta-msg gap';
+    msg.innerHTML=`Te faltarían <b>${mxn(d.gap)}</b> para tu meta (cubres ${pct(d.pctMeta)}). Aportando alrededor de <b>${mxn(d.neededMonthly)}/mes</b> la alcanzarías.`;
+  }
+
+  // composición
+  const total = Math.max(1, d.aportPropio + d.rendimientos + d.fiscalAcum);
+  const parts = [
+    {nm:'Tus aportaciones', am:d.aportPropio, c:'var(--gold)'},
+    {nm:'Rendimientos generados', am:d.rendimientos, c:'var(--emerald)'},
+    {nm:'Devolución del SAT reinvertida', am:d.fiscalAcum, c:'var(--blue)'},
+  ];
+  $('compList').innerHTML = parts.map(p=>{
+    const w=(p.am/total*100);
+    return `<div class="comp-item">
+      <div class="top"><span class="nm"><i style="background:${p.c}"></i>${p.nm}</span><span class="am">${mxn(p.am)}</span></div>
+      <div class="track"><div class="bar" style="width:${w}%;background:${p.c}"></div></div></div>`;
+  }).join('');
+  drawDonut(parts,total);
+
+  drawGrowth(d);
+
+  // tldr
+  const t = $('tldr');
+  const fiscalTotalTxt = d.reinvertir
+    ? `Reinvertir tu devolución del SAT añade <b>${mxn(d.fiscalAcum)}</b> extra al fondo sin sacar más de tu bolsa.`
+    : (d.ahorroFiscal>0 ? `Si reinviertes tu devolución del SAT (${mxn(d.ahorroFiscal)}/año) tu fondo crecería todavía más.` : '');
+  t.innerHTML = `Aportando <b>${mxn(d.aporteMes)}/mes</b> durante <b>${d.n} años</b> a un rendimiento de <b>${pct(+$('rend').value)}</b>, tu fondo llegaría a <b>${mxn(d.fondoNom)}</b>. De ahí, <b>${mxn(d.rendimientos)}</b> son rendimientos que no salieron de tu bolsillo. ${fiscalTotalTxt}`;
+
+  // labels
+  $('lEdad').textContent = d.edad+' años';
+  $('lRetiro').textContent = $('retiro').value+' años';
+  $('lVida').textContent = $('vida').value+' años';
+  $('lRend').textContent = (+$('rend').value).toFixed(1)+'%';
+  $('lInfl').textContent = (+$('infl').value).toFixed(1)+'%';
+  $('lRendR').textContent = (+$('rendR').value).toFixed(1)+'%';
+}
+
+/* ---------------- Donut SVG ---------------- */
+function drawDonut(parts,total){
+  const svg=$('donut'), cx=75,cy=75,rad=58,sw=22, C=2*Math.PI*rad;
+  let off=0, html='';
+  html+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="${sw}"/>`;
+  parts.forEach(p=>{
+    const frac=p.am/total; if(frac<=0) return;
+    const len=frac*C;
+    html+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" stroke="${p.c}" stroke-width="${sw}"
+      stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"
+      transform="rotate(-90 ${cx} ${cy})" stroke-linecap="butt"/>`;
+    off+=len;
+  });
+  const big=Math.max(...parts.map(p=>p.am));
+  const pctBig=Math.round(big/total*100);
+  html+=`<text x="${cx}" y="${cy-3}" text-anchor="middle" fill="var(--ink)" font-family="Fraunces,serif" font-size="26" font-weight="600">${pctBig}%</text>`;
+  html+=`<text x="${cx}" y="${cy+16}" text-anchor="middle" fill="var(--muted-2)" font-size="9.5" letter-spacing="1">MAYOR PESO</text>`;
+  svg.innerHTML=html;
+}
+
+/* ---------------- Growth chart SVG ---------------- */
+function drawGrowth(d){
+  const W=720,H=320, padL=64,padR=14,padT=18,padB=34;
+  const ix=W-padL-padR, iy=H-padT-padB;
+  const maxY=Math.max(...d.serieFondo,1);
+  const nPts=d.serieFondo.length;
+  const X=(i)=> padL + (nPts<=1?0:i/(nPts-1)*ix);
+  const Y=(v)=> padT + iy - (v/maxY)*iy;
+
+  // nice y ticks
+  const niceMax=niceCeil(maxY);
+  const ticks=4; let grid='',ylab='';
+  for(let t=0;t<=ticks;t++){
+    const val=niceMax*t/ticks, y=padT+iy-(val/niceMax)*iy;
+    grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line-soft)" stroke-width="1"/>`;
+    ylab+=`<text x="${padL-9}" y="${y+3.5}" text-anchor="end" fill="var(--muted-2)" font-size="10">${shortMx(val)}</text>`;
+  }
+  const Yn=(v)=> padT + iy - (v/niceMax)*iy;
+
+  // area + line for fund
+  let fundLine='', fundArea='', aportLine='';
+  d.serieFondo.forEach((v,i)=>{ fundLine+=(i?'L':'M')+X(i).toFixed(1)+' '+Yn(v).toFixed(1)+' '; });
+  fundArea=fundLine+`L ${X(nPts-1).toFixed(1)} ${(padT+iy).toFixed(1)} L ${X(0).toFixed(1)} ${(padT+iy).toFixed(1)} Z`;
+  d.serieAport.forEach((v,i)=>{ aportLine+=(i?'L':'M')+X(i).toFixed(1)+' '+Yn(v).toFixed(1)+' '; });
+
+  // x labels (edades)
+  let xlab='';
+  const step=Math.max(1,Math.round((nPts-1)/5));
+  for(let i=0;i<nPts;i+=step){
+    xlab+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" fill="var(--muted-2)" font-size="10">${d.serieEdad[i]}</text>`;
+  }
+  xlab+=`<text x="${X(nPts-1)}" y="${H-12}" text-anchor="middle" fill="var(--muted-2)" font-size="10">${d.serieEdad[nPts-1]}</text>`;
+  xlab+=`<text x="${(padL+(W-padR))/2}" y="${H+0}" text-anchor="middle" fill="var(--muted-2)" font-size="0"> </text>`;
+
+  const endX=X(nPts-1), endY=Yn(d.fondoNom);
+  const svg=$('chartGrowth');
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="gFund" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--emerald)" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="var(--emerald)" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    <path d="${fundArea}" fill="url(#gFund)"/>
+    <path d="${aportLine}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+    <path d="${fundLine}" fill="none" stroke="var(--emerald)" stroke-width="2.8" stroke-linejoin="round"/>
+    <circle cx="${endX}" cy="${endY}" r="4.5" fill="var(--emerald)" stroke="var(--bg)" stroke-width="2"/>
+    ${ylab}${xlab}
+  `;
+}
+function niceCeil(x){
+  const p=Math.pow(10,Math.floor(Math.log10(x)));
+  const f=x/p;
+  const n = f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;
+  return n*p;
+}
+function shortMx(v){
+  if(v>=1e6) return '$'+(v/1e6).toLocaleString('es-MX',{maximumFractionDigits:1})+'M';
+  if(v>=1e3) return '$'+Math.round(v/1e3)+'k';
+  return '$'+Math.round(v);
+}
+
+/* ---------------- Eventos ---------------- */
+['edad','retiro','vida','ahorro','aporte','meta','rend','infl','rendR','ingresos','otros'].forEach(id=>{
+  const el=$(id);
+  el.addEventListener('input',()=>{ if(el.type==='range') rangeFill(el); render(); });
+});
+// segmentos: periodicidad
+$('periodicidad').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); S.periodicidad=b.dataset.v; render();
+});
+// segmentos: perfil -> ajusta rendimiento
+$('perfil').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  [...e.currentTarget.children].forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); S.perfil=b.dataset.v;
+  $('rend').value=b.dataset.r; rangeFill($('rend')); render();
+});
+// toggle reinversión
+$('reinvert').addEventListener('click',function(){
+  this.classList.toggle('on'); S.reinvert=this.classList.contains('on'); render();
+});
+// régimen
+$('regimen').addEventListener('change',function(){
+  S.regimen=this.value;
+  $('warnResico').classList.toggle('show', this.value==='resico');
+  render();
+});
+
+/* ---------------- Init ---------------- */
+['edad','retiro','vida','rend','infl','rendR'].forEach(id=>rangeFill($(id)));
+render();
+</script>
+</body>
+</html>
